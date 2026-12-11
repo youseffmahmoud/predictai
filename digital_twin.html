@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block title %}3D Monitoring · Predict AI Maintenance{% endblock %}{% block crumb %}3D Monitoring{% endblock %}{% block content %}
+<section class="panel"><h1>3D Monitoring</h1><div class="bar"><select id="m">{% for x in machines %}<option value="{{x.id}}">{{x.name}} · {{x.asset_tag}}</option>{% endfor %}</select>
+<label><input type="checkbox" id="ex"> Exploded</label><label><input type="checkbox" id="spin" checked> Motion</label><button class="btn secondary" id="reset">Reset view</button></div></section>
+<div class="twin"><section class="panel"><p id="cad" class="muted"></p><div id="view"></div><input type="range" id="time" min="0" value="0" aria-label="History playback"><p id="stamp" class="muted"></p></section>
+<section class="panel"><h2 id="health"></h2><p id="why" class="muted"></p><h3 id="pname">Select a part</h3><div id="pinfo"></div><h3>Readings</h3><div id="vals"></div></section></div>
+<section class="panel"><h2>AI insights and recommendations</h2><div id="ai"></div></section>
+<div class="twin"><section class="panel"><h2>Alerts</h2><div id="alerts"></div><p><a href="/alerts">Open Alerts Center</a></p></section><section class="panel"><h2>Maintenance history</h2><div id="orders"></div></section></div>
+<section class="panel"><h2>History: health and sensors</h2><div id="live" class="live"></div></section>
+<form id="wo" method="post" hidden><input name="title"><input name="alert_id"></form>
+<script type="importmap">{"imports":{"three":"/static/vendor/three.module.js"}}</script><script>const CAN_EDIT={{ 'true' if user.role=='engineer' else 'false' }}</script><script type="module" src="/static/digital_twin.js"></script>{% endblock %}

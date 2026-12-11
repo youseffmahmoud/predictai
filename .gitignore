@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+predictai.db
+.env
+models/*.joblib
+reports/*.json
+data/raw/*.csv

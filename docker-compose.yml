@@ -1,0 +1,9 @@
+services:
+  app:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      PREDICTAI_SECRET: ${PREDICTAI_SECRET:?set a long random value}
+    volumes: ["data:/data"]
+volumes:
+  data:

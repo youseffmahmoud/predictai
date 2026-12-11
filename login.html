@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block title %}Sign in · Predict AI Maintenance{% endblock %}{% block content %}
+<div class="auth"><section class="auth-hero"><b>◈ Predict AI Maintenance</b><h1>See machine problems before they stop production.</h1>
+<ul><li>Live sensor monitoring</li><li>Explainable anomaly detection</li><li>3D condition view and work orders</li></ul></section>
+<form class="auth-form" method="post" action="/login"><h2>Sign in</h2><p>Use your work account.</p>
+{% if error %}<div class="auth-error" role="alert">{{error}}</div>{% endif %}
+<label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required>
+<label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required>
+<label class="show"><input type="checkbox" onclick="password.type=this.checked?'text':'password'"> Show password</label>
+<button>Sign in</button><details><summary>Demo accounts</summary>engineer@predictai.local or manager@predictai.local<br>Password: PredictAI123!</details></form></div>{% endblock %}

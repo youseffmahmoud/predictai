@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}AI analytics · Predict AI Maintenance{% endblock %}
+{% block content %}
+<section class="panel"><h1>AI analytics</h1>
+<p>{% for m in machines %}<a class="btn secondary" href="/ai?machine_id={{m.id}}">{{m.name}}</a> {% endfor %}</p>
+{% if machine %}<h2>{{machine.name}}</h2><p class="muted">{{count}} readings, {{origin}}.</p>{% endif %}
+{% if result %}
+<h3>{{ 'Unusual latest reading' if result.anomalous else 'Latest reading is within the learned pattern' }}</h3>
+<p>Anomaly score {{'%.3f'|format(result.score)}} (cut-off {{'%.3f'|format(result.cutoff)}}). This is not a failure probability.
+{{result.recent_flagged}} of the last {{result.recent}} readings were flagged. Baseline: {{result.trained_on}} earlier readings, assumed normal.</p>
+<svg viewBox="0 0 300 80" class="spark" role="img" aria-label="Recent anomaly scores">{% set lo=([result.cutoff]+result.history)|min %}{% set span=(([result.cutoff]+result.history)|max-lo) or 1 %}
+<line x1="0" x2="300" y1="{{75-(result.cutoff-lo)/span*70}}" y2="{{75-(result.cutoff-lo)/span*70}}" stroke="#f59e0b" stroke-dasharray="4"/>
+<polyline fill="none" stroke="#38bdf8" stroke-width="1.5" points="{% for s in result.history %}{{loop.index0*300/((result.history|length-1) or 1)}},{{75-(s-lo)/span*70}} {% endfor %}"/></svg>
+<p class="muted">Recent scores. Above the dashed line means unusual.</p>
+<h3>What to check</h3><ul>{% for n,v,i in result.factors[:3] %}<li><b>{{n}}</b> is {{'%.2f'|format(v)}}; usual value is {{'%.2f'|format(result.usual[n])}} ({{'higher' if v>result.usual[n] else 'lower'}}).</li>{% endfor %}</ul>
+<h3>SHAP: what moved the score</h3>
+<table><tr><th>Sensor</th><th>Latest value</th><th>Effect (positive = more unusual)</th></tr>
+{% for n,v,i in result.factors %}<tr><td>{{n}}</td><td>{{'%.2f'|format(v)}}</td><td>{{'%+.3f'|format(i)}}</td></tr>{% endfor %}</table>
+<p class="muted">SHAP explains the model, not the physical cause.</p>
+<h3>Forecast, next 10 readings</h3>
+<table><tr><th>Sensor</th><th>Next</th><th>In 10 readings</th><th>Method</th><th>Test error (MAE)</th></tr>
+{% for n,f in forecasts %}<tr><td>{{n}}</td><td>{{'%.2f'|format(f.next)}}</td><td>{{'%.2f'|format(f.end)}}</td><td>{{f.method}}</td><td>{{'%.3f'|format(f.mae)}}</td></tr>{% endfor %}</table>
+{% elif machine %}<p>Not enough complete data. At least 30 readings are needed.</p>
+{% else %}<h2>All machines</h2><table><tr><th>Machine</th><th>Status</th><th>Main factor</th><th>Data</th></tr>
+{% for m,r,demo in fleet %}<tr><td><a href="/ai?machine_id={{m.id}}">{{m.name}}</a></td><td>{% if not r %}Not enough data{% elif r.anomalous %}<span class="bad">Unusual</span>{% else %}<span class="ok">Usual pattern</span>{% endif %}</td><td>{{r.factors[0][0] if r and r.anomalous else '—'}}</td><td>{{'DEMO' if demo else 'Recorded'}}</td></tr>{% endfor %}</table>{% endif %}
+<p><a class="btn primary" href="/reports/export.xlsx">Download Excel report</a></p></section>
+{% endblock %}
